@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="fo">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" data-description="Find færøske radio- og tv-kanaler. Nyheder, musik, sport og lokale udsendelser samlet ét sted." content="Finn føroyskar útvarps- og sjónvarpsrásir. Tíðindi, tónleikur, ítróttur og lokalar sendingar á einum stað.">
+<meta name="theme-color" content="#112821">
+<title>Oyggjaradio - Alt á einum stað</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=sprog">
+<script src="hls.min.js" defer></script>
+<script src="kvf-audio.js" defer></script>
+<script src="language.js" defer></script>
+<script src="radio.js?v=sprog" defer></script>
+</head>
+<body>
+<header class="top"><div class="wrap top-inner">
+<a class="brand" href="#"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span> Oyggjaradio</a>
+<nav class="top-nav" data-label="Kanaloversigter" aria-label="Rásaryvirlit"><a href="#stationer" data-text="Radio">Útvarp</a><a href="#tv" data-text="TV">Sjónvarp</a><button class="nav" id="saved" type="button" aria-pressed="false"><span aria-hidden="true">♡</span> <span data-text="Favoritter">Yndisrásir</span></button><select id="language" aria-label="Mál" data-label="Sprog"><option lang="fo" value="fo">Føroyskt</option><option lang="da" value="da">Dansk</option></select></nav>
+</div></header>
+<main>
+<section class="hero"><div class="wrap hero-inner">
+<p class="eyebrow"><span class="flag" aria-hidden="true"></span> <span data-text="FØROYAR · FÆRØERNE">FØROYAR</span></p>
+<h1>Oyggjaradio - <br><em data-text="Alt på ét sted">Alt á einum stað</em></h1>
+<p class="intro" data-text="Nyheder, musik, sport og lokale udsendelser fra Færøerne. Lyt til radio, eller find en tv-kanal.">Tíðindi, tónleikur, ítróttur og lokalar sendingar úr Føroyum. Lurta eftir útvarpi ella finn eina sjónvarpsrás.</p>
+<div class="hero-actions"><a class="hero-button" href="#stationer"><span class="play-icon" aria-hidden="true"></span> <span data-text="Lyt til radio">Lurta eftir útvarpi</span></a><a class="hero-button hero-secondary" href="#tv" data-text="Find tv-kanaler">Finn sjónvarpsrásir</a></div>
+</div></section>
+<section class="wrap directory" id="stationer">
+<div class="section-head"><div><h2 data-text="Radiostationer">Útvarpsrásir</h2><p id="count" aria-live="polite"></p></div>
+<label class="search"><span class="glass" aria-hidden="true"></span><input id="search" type="search" data-placeholder="Søg efter en station" placeholder="Leita eftir einari útvarpsrás" data-label="Søg efter en station" aria-label="Leita eftir einari útvarpsrás"></label></div>
+<div class="filters" data-label="Filtrér efter kategori" aria-label="Síla eftir bólki">
+<button type="button" data-filter="Alle" aria-pressed="true"><span data-text="Alle">Allar</span></button><button type="button" data-filter="Nyheder" aria-pressed="false"><span data-text="Nyheder">Tíðindi</span></button><button type="button" data-filter="Musik" aria-pressed="false"><span data-text="Musik">Tónleikur</span></button><button type="button" data-filter="Kristen radio" aria-pressed="false"><span data-text="Kristen radio">Kristiligt útvarp</span></button><button type="button" data-filter="Specialkanaler" aria-pressed="false"><span data-text="Specialkanaler">Serrásir</span></button>
+</div>
+<div class="grid" id="grid"></div>
+<p class="empty" id="empty" hidden></p>
+</section>
+<section class="tv-band" id="tv" aria-labelledby="tv-title">
+<div class="wrap directory">
+<div class="section-head"><div><h2 id="tv-title" data-text="Tv-kanaler">Sjónvarpsrásir</h2><p id="tv-count" aria-live="polite"></p></div>
+<label class="search"><span class="glass" aria-hidden="true"></span><input id="tv-search" type="search" data-placeholder="Søg efter en tv-kanal" placeholder="Leita eftir einari sjónvarpsrás" data-label="Søg efter en tv-kanal" aria-label="Leita eftir einari sjónvarpsrás"></label></div>
+<div class="grid tv-grid" id="tv-grid"></div>
+<p class="empty" id="tv-empty" hidden></p>
+</div></section>
+</main>
+<footer><div class="wrap foot"><div><span>Oyggjaradio</span><br><strong>© MT3100T</strong></div><div><span class="source-label" data-text="Kilder">Keldur</span> <a href="https://live.fo/foeroyskar-utvarpsrasir/">Live.fo</a> · <a href="https://kvf.fo/netvarp">KVF Netvarp</a> · <a href="https://www.radio-browser.info/">Radio Browser</a> · <a href="https://iktus.fo/">IKTUS</a></div></div></footer>
+<aside class="player" id="player" data-label="Radioafspiller" aria-label="Útvarpsavspælari" hidden><div class="wrap player-inner">
+<button type="button" id="toggle" class="round" data-label="Afspil" aria-label="Spæl"><span class="play-icon" aria-hidden="true"></span></button>
+<div class="now"><strong id="current"></strong><p id="status" role="status"></p></div>
+<a id="external" target="_blank" rel="noopener" data-text="Åbn lytterlink">Opna lurtileinkið</a>
+<button id="close" type="button" data-label="Luk afspilleren" aria-label="Lat avspælaran aftur">×</button>
+<audio id="audio" preload="none"></audio>
+</div></aside>
+</body>
+</html>
