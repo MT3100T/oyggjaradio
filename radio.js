@@ -227,7 +227,7 @@ function startStation(item, reserveContext = null) {
     if (ticket === generation) audio.play().catch(() => playbackError(ticket));
   };
   const isHls = item.stream.includes('.m3u8') || new URL(item.stream, location.href).searchParams.get('type') === 'm3u8';
-  if (isHls && !audio.canPlayType('application/vnd.apple.mpegurl') && window.Hls?.isSupported()) {
+  if (isHls && (item.id === 'kvf' || !audio.canPlayType('application/vnd.apple.mpegurl')) && window.Hls?.isSupported()) {
     hls = new window.Hls(item.id === 'kvf'
       ? {enableWorker: false, lowLatencyMode: false, liveSyncDurationCount: 5, liveMaxLatencyDurationCount: 9}
       : {enableWorker: false});
