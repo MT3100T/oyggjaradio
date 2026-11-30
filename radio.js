@@ -50,6 +50,7 @@ let favoritesOnly = false;
 let station = null;
 let hls = null;
 let stopKvf = null;
+let kvfReserveContext = null;
 let pending = false;
 let failed = false;
 let generation = 0;
@@ -143,6 +144,10 @@ function clearAudio() {
   generation += 1;
   pending = false;
   clearTimeout(timeout);
+  if (kvfReserveContext) {
+    kvfReserveContext.close().catch(() => {});
+    kvfReserveContext = null;
+  }
   if (stopKvf) {
     stopKvf();
     stopKvf = null;
@@ -158,8 +163,10 @@ function clearAudio() {
 
 function playbackError(ticket) {
   if (ticket !== generation || failed || !station) return;
-  if (station.fallback && pending) {
-    startStation({...station, stream: station.fallback, fallback: null});
+  if (station.fallback && (pending || station.id === 'kvf')) {
+    const context = kvfReserveContext;
+    kvfReserveContext = null;
+    startStation({...station, stream: station.fallback, fallback: null}, context);
     return;
   }
   failed = true;
@@ -178,7 +185,7 @@ function playStation(item) {
   startStation(item);
 }
 
-function startStation(item) {
+function startStation(item, reserveContext = null) {
   clearAudio();
   station = item;
   failed = false;
@@ -191,14 +198,22 @@ function startStation(item) {
   document.body.classList.add('has-player');
   playerState('Forbinder …');
   timeout = setTimeout(() => playbackError(ticket), 15000);
-  if (item.stream === kvfMp3 && (window.AudioContext || window.webkitAudioContext)) {
+  const AudioContext = window.AudioContext || window.webkitAudioContext;
+  if (item.id === 'kvf' && item.fallback && AudioContext) {
+    try {
+      // Unlock the MP3 reserve while the user's Play gesture is still active.
+      kvfReserveContext = new AudioContext();
+      kvfReserveContext.resume().catch(() => {});
+    } catch {}
+  }
+  if (item.stream === kvfMp3 && AudioContext) {
     try {
       stopKvf = playKvfAudio(item.stream, () => {
         if (ticket !== generation || !pending) return;
         pending = false;
         clearTimeout(timeout);
         playerState('Spiller live');
-      }, () => playbackError(ticket));
+      }, () => playbackError(ticket), reserveContext);
       return;
     } catch {
       // Try the regular media player if Web Audio could not start.

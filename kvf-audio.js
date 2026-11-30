@@ -1,7 +1,7 @@
 // KVF's live playlist contains individually decodable MP3 segments.
-function playKvfAudio(playlistUrl, onPlaying, onError) {
+function playKvfAudio(playlistUrl, onPlaying, onError, reserveContext) {
   const AudioContext = window.AudioContext || window.webkitAudioContext;
-  const context = new AudioContext();
+  const context = reserveContext || new AudioContext();
   const controller = new AbortController();
   const {signal} = controller;
   let timer;
