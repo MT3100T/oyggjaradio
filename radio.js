@@ -3,8 +3,9 @@ const midlar = 'https://stream-secure.midlar.fo/';
 const streamFo = 'https://liveradio.stream.fo/listen/';
 const kvfHls = 'https://play.kringvarp.fo/redirect/';
 const kvfMp3 = 'https://live.kringvarp.fo/radio/_definst_/radio.stream/playlist.m3u8';
+const kvfAac = kvfHls + 'radio/_definst_/smil:radio-skip.smil?type=m3u8';
 const stations = [
-  ['kvf', 'Kringvarp Føroya', 'KVF', 'Nyheder', 'Nyheder, kultur og sport', 'https://kvf.fo/webservice/player/utvarp-til-skip.php', kvfHls + 'radio/_definst_/smil:radio-skip.smil?type=m3u8', 'sage', kvfMp3],
+  ['kvf', 'Kringvarp Føroya', 'KVF', 'Nyheder', 'Nyheder, kultur og sport', 'https://kvf.fo/webservice/player/utvarp-til-skip.php', kvfMp3, 'sage', kvfAac],
   ['fm1', 'FM1', 'FM1', 'Nyheder', 'Nyheder, debat og sport', 'https://fm1.fo/', midlar + 'fm1-128', 'blue'],
   ['vox', 'VoxPop', 'VOX', 'Musik', 'Pop og aktuelle hits', liveDirectory, midlar + 'voxpop-128', 'pink'],
   ['aldan', 'Aldan', 'AL', 'Musik', 'Tidligere Rás 2 · hits, nyheder og sport', 'https://www.aldan.fo/', 'https://streaming.radio.co/s4d14b9fcc/listen', 'sand'],
@@ -166,7 +167,8 @@ function playbackError(ticket) {
   if (station.fallback && (pending || station.id === 'kvf')) {
     const context = kvfReserveContext;
     kvfReserveContext = null;
-    startStation({...station, stream: station.fallback, fallback: null}, context);
+    const nextStream = station.fallback;
+    startStation({...station, stream: nextStream, fallback: nextStream === kvfAac ? kvfMp3 : null}, context);
     return;
   }
   failed = true;
@@ -199,14 +201,16 @@ function startStation(item, reserveContext = null) {
   playerState('Forbinder …');
   timeout = setTimeout(() => playbackError(ticket), 15000);
   const AudioContext = window.AudioContext || window.webkitAudioContext;
-  if (item.id === 'kvf' && item.fallback && AudioContext) {
+  if (item.fallback && reserveContext) {
+    kvfReserveContext = reserveContext;
+  } else if (item.id === 'kvf' && item.fallback && AudioContext) {
     try {
       // Unlock the MP3 reserve while the user's Play gesture is still active.
       kvfReserveContext = new AudioContext();
       kvfReserveContext.resume().catch(() => {});
     } catch {}
   }
-  if (item.stream === kvfMp3 && AudioContext) {
+  if (item.stream === kvfMp3 && !item.fallback && AudioContext) {
     try {
       stopKvf = playKvfAudio(item.stream, () => {
         if (ticket !== generation || !pending) return;
@@ -224,7 +228,9 @@ function startStation(item, reserveContext = null) {
   };
   const isHls = item.stream.includes('.m3u8') || new URL(item.stream, location.href).searchParams.get('type') === 'm3u8';
   if (isHls && !audio.canPlayType('application/vnd.apple.mpegurl') && window.Hls?.isSupported()) {
-    hls = new window.Hls({enableWorker: false});
+    hls = new window.Hls(item.id === 'kvf'
+      ? {enableWorker: false, lowLatencyMode: false, liveSyncDurationCount: 5, liveMaxLatencyDurationCount: 9}
+      : {enableWorker: false});
     hls.on(window.Hls.Events.ERROR, (_, data) => {
       if (data.fatal) playbackError(ticket);
     });
@@ -262,7 +268,7 @@ audio.addEventListener('ended', () => {
   if (station) playbackError(generation);
 });
 toggle.addEventListener('click', () => {
-  if (station) playStation(station);
+  if (station) playStation(stations.find(item => item.id === station.id));
 });
 byId('close').addEventListener('click', () => {
   const previous = station;
