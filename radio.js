@@ -2,8 +2,9 @@ const liveDirectory = 'https://live.fo/foeroyskar-utvarpsrasir/';
 const midlar = 'https://stream-secure.midlar.fo/';
 const streamFo = 'https://liveradio.stream.fo/listen/';
 const kvfHls = 'https://play.kringvarp.fo/redirect/';
+const kvfMp3 = 'https://live.kringvarp.fo/radio/_definst_/radio.stream/playlist.m3u8';
 const stations = [
-  ['kvf', 'Kringvarp Føroya', 'KVF', 'Nyheder', 'Nyheder, kultur og sport', 'https://kvf.fo/webservice/player/utvarp-til-skip.php', 'https://live.kringvarp.fo/radio/_definst_/radio.stream/playlist.m3u8', 'sage'],
+  ['kvf', 'Kringvarp Føroya', 'KVF', 'Nyheder', 'Nyheder, kultur og sport', 'https://kvf.fo/webservice/player/utvarp-til-skip.php', kvfHls + 'radio/_definst_/smil:radio-skip.smil?type=m3u8', 'sage', kvfMp3],
   ['fm1', 'FM1', 'FM1', 'Nyheder', 'Nyheder, debat og sport', 'https://fm1.fo/', midlar + 'fm1-128', 'blue'],
   ['vox', 'VoxPop', 'VOX', 'Musik', 'Pop og aktuelle hits', liveDirectory, midlar + 'voxpop-128', 'pink'],
   ['aldan', 'Aldan', 'AL', 'Musik', 'Tidligere Rás 2 · hits, nyheder og sport', 'https://www.aldan.fo/', 'https://streaming.radio.co/s4d14b9fcc/listen', 'sand'],
@@ -190,7 +191,7 @@ function startStation(item) {
   document.body.classList.add('has-player');
   playerState('Forbinder …');
   timeout = setTimeout(() => playbackError(ticket), 15000);
-  if (item.id === 'kvf' && (window.AudioContext || window.webkitAudioContext)) {
+  if (item.stream === kvfMp3 && (window.AudioContext || window.webkitAudioContext)) {
     try {
       stopKvf = playKvfAudio(item.stream, () => {
         if (ticket !== generation || !pending) return;
